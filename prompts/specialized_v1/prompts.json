@@ -1,0 +1,450 @@
+{
+  "suite": "specialized_v1",
+  "version": "1.0.0",
+  "created": "2026-12-17",
+  "target": "Specialized vertical tracks: translation and coding; local models <=18.5 GB on MacBook Pro M1 Pro 32 GB",
+  "tracks": {
+    "translation": {
+      "count": 10,
+      "directions": {
+        "en→uk": 5,
+        "uk→en": 5
+      },
+      "purpose": "Compare Hy-MT3 (1.8B/7B) with general models on translation only; judge adequacy, fluency, terminology/register, format. Not part of V2 general ranking."
+    },
+    "coding": {
+      "count": 10,
+      "language": "python",
+      "purpose": "Code Core: self-contained Python tasks with hidden unit tests. Score objective tests passed + optional judge for code quality. Not part of V2 general ranking."
+    }
+  },
+  "counts": {
+    "translation": 10,
+    "coding": 10,
+    "total": 20
+  },
+  "smoke": [
+    "tr-01-release-notes",
+    "tr-06-client-email",
+    "code-01-rle",
+    "code-04-lru-cache"
+  ],
+  "prompts": [
+    {
+      "id": "tr-01-release-notes",
+      "track": "translation",
+      "title": "Release notes: Nimbus 4.2 (EN→UK)",
+      "language": "en→uk",
+      "source_language": "en",
+      "target_language": "uk",
+      "capability": "translation",
+      "difficulty": "medium",
+      "type": "rubric",
+      "prompt": "Translate the product release notes into natural Ukrainian for Ukrainian-speaking Nimbus users. Keep the product name, plan name, file formats and abbreviations (Nimbus, Business, PDF, CSV, Wi-Fi) unchanged. Translate the settings path naturally. Return only the translation, with no notes.\n\nSOURCE:\nNimbus 4.2 is here. This release introduces scheduled exports, a redesigned notification centre, and faster search across large workspaces. Teams on the Business plan can now export dashboards as PDF or CSV every Monday at 09:00 local time. We also fixed a bug that could cause notifications to arrive twice after reconnecting to Wi-Fi, and improved keyboard navigation in the command palette. Admins can control scheduled exports under Settings → Workspace → Exports. Full technical details are available in the changelog.",
+      "max_tokens": 800,
+      "checks": [],
+      "rubric": "Точність: усі можливості, дні/час, назви та шлях налаштувань передані без вигадок і пропусків. Природна українська мова продуктових реліз-ноутес, без кальок із англійського порядку слів. Nimbus, Business, PDF, CSV, Wi-Fi збережені. Оформлення чисте, без коментарів перекладача.",
+      "reference": "Nimbus 4.2 уже доступний. У цьому випуску — заплановані експорти, оновлений центр сповіщень і швидший пошук у великих робочих просторах. Команди на тарифі Business тепер можуть експортувати дашборди у PDF або CSV щопонеділка о 09:00 за місцевим часом. Ми також виправили помилку, через яку сповіщення могли надходити двічі після повторного підключення до Wi-Fi, і покращили навігацію з клавіатури в палітрі команд. Адміністратори можуть керувати запланованими експортами в розділі «Налаштування → Робочий простір → Експорти». Повні технічні подробиці — у журналі змін.",
+      "direction": "en→uk"
+    },
+    {
+      "id": "tr-02-ui-strings",
+      "track": "translation",
+      "title": "UI microcopy: six interface strings (EN→UK)",
+      "language": "en→uk",
+      "source_language": "en",
+      "target_language": "uk",
+      "capability": "translation",
+      "difficulty": "easy",
+      "type": "rubric",
+      "prompt": "Translate these six interface strings into concise, consistent Ukrainian UI copy. Keep the same order and one string per line. Use «Зберегти зміни» for the first and «Показати пароль» for the fifth. Use «сеанс» for session. Keep 25 MB as a number with a space before the unit. Return only the six translated lines.\n\nSOURCE:\nSave changes\nDiscard draft?\nYour session has expired. Sign in again to continue.\nUpload failed — file is larger than 25 MB.\nShow password\nWe'll send you a one-time code by email.",
+      "max_tokens": 300,
+      "checks": [
+        {
+          "type": "contains_all",
+          "values": [
+            "Зберегти зміни",
+            "Показати пароль",
+            "сеанс",
+            "25 МБ"
+          ]
+        },
+        {
+          "type": "word_count",
+          "min": 15,
+          "max": 80
+        }
+      ],
+      "rubric": "Усі шість рядків перекладені, в правильному порядку, без англійських залишків. Формулювання короткі й типові для українського UI, тон послідовний. Збережені вимоги: «Зберегти зміни», «Показати пароль», «сеанс», 25 МБ, «одноразовий код».",
+      "reference": "Зберегти зміни\nСкасувати чернетку?\nТермін дії сеансу минув. Увійдіть ще раз, щоб продовжити.\nНе вдалося завантажити файл — його розмір перевищує 25 МБ.\nПоказати пароль\nМи надішлемо вам одноразовий код електронною поштою.",
+      "direction": "en→uk"
+    },
+    {
+      "id": "tr-03-en-subtitles",
+      "track": "translation",
+      "title": "Subtitle dialogue: early arrival (EN→UK)",
+      "language": "en→uk",
+      "source_language": "en",
+      "target_language": "uk",
+      "capability": "translation",
+      "difficulty": "medium",
+      "type": "rubric",
+      "prompt": "Translate this dialogue as Ukrainian subtitles. Keep the speaker labels MIA and LEO unchanged, one cue per line, in the same order. Use natural spoken Ukrainian with short, readable cues instead of literal word-for-word translation. Return only the translated dialogue.\n\nSOURCE:\nMIA: You're early. I thought we agreed on eight.\nLEO: I know. I couldn't sleep.\nMIA: Again? What was it this time — the deadline or the interview?\nLEO: Neither. I kept thinking about what Dad said at dinner.\nMIA: Leo... He didn't mean it. You know how he gets when he's worried.\nLEO: Maybe. But he wasn't wrong, was he?",
+      "max_tokens": 500,
+      "checks": [],
+      "rubric": "Усі шість реплік на місці, ярлики MIA/LEO збережені. Діалог звучить як природна розмовна українська, а не калька. Передані смисли: домовлялися на восьму, не спалося; дедлайн чи співбесіда; слова тата за вечерею; «він не хотів нічого поганого», коли хвилюється; запитання-підтвердження «але ж він був правий?». Довжина реплік придатна для субтитрів.",
+      "reference": "MIA: Ти рано. Домовлялися ж на восьму.\nLEO: Знаю. Не спалося.\nMIA: Знову? Що цього разу — дедлайн чи співбесіда?\nLEO: Ні. Усе думав про татові слова за вечерею.\nMIA: Лео... Він не хотів нічого поганого. Ти ж знаєш, як він буває, коли хвилюється.\nLEO: Може. Але ж він був правий, еге ж?",
+      "direction": "en→uk"
+    },
+    {
+      "id": "tr-04-tech-support",
+      "track": "translation",
+      "title": "Troubleshooting steps: Wi-Fi (EN→UK)",
+      "language": "en→uk",
+      "source_language": "en",
+      "target_language": "uk",
+      "capability": "translation",
+      "difficulty": "medium",
+      "type": "rubric",
+      "prompt": "Translate this technical support article into clear Ukrainian for a non-technical user. Preserve the order of steps, keep Wi-Fi and DHCP unchanged, and keep the menu path recognisable. Return only the translation.\n\nSOURCE:\nBefore you reset your router, check whether other devices on the same network can reach the internet. If they can, the problem is probably limited to this laptop: turn Wi-Fi off and on again, then renew the DHCP lease from System Settings → Network. If nothing works, export the diagnostic log and attach it to your support request. Do not share your password or two-factor codes with support staff — we will never ask for them.",
+      "max_tokens": 650,
+      "checks": [
+        {
+          "type": "contains_all",
+          "values": [
+            "Wi-Fi",
+            "DHCP"
+          ]
+        },
+        {
+          "type": "word_count",
+          "min": 55,
+          "max": 150
+        }
+      ],
+      "rubric": "Інструкції точні й послідовні: спершу перевірити інші пристрої, потім Wi-Fi і DHCP, далі діагностичний журнал. Українська природна, команди зрозумілі нетехнічному користувачу. Wi-Fi, DHCP і шлях меню збережені/природно локалізовані. Попередження не ділитися паролем і двофакторними кодами передане без спотворень.",
+      "reference": "Перш ніж скидати маршрутизатор до заводських налаштувань, перевірте, чи мають інші пристрої в тій самій мережі доступ до інтернету. Якщо так, проблема, найімовірніше, стосується лише цього ноутбука: вимкніть і знову увімкніть Wi-Fi, а потім оновіть оренду DHCP у розділі «Системні налаштування → Мережа». Якщо нічого не допомогло, експортуйте діагностичний журнал і додайте його до свого звернення до служби підтримки. Не повідомляйте фахівцям підтримки свій пароль або двофакторні коди — ми ніколи їх не запитуватимемо.",
+      "direction": "en→uk"
+    },
+    {
+      "id": "tr-05-privacy-excerpt",
+      "track": "translation",
+      "title": "Privacy policy excerpt (EN→UK)",
+      "language": "en→uk",
+      "source_language": "en",
+      "target_language": "uk",
+      "capability": "translation",
+      "difficulty": "hard",
+      "type": "rubric",
+      "prompt": "Translate this privacy policy excerpt into formal, precise Ukrainian suitable for a public legal document. Keep the email address unchanged and preserve all conditions, deadlines and obligations. Return only the translation.\n\nSOURCE:\nWe collect only the information needed to provide and secure the service. When you create an account, we store your name, email address and authentication metadata. We do not sell personal data. You may request a copy of your data or ask us to delete it at any time by contacting privacy@example.com. We will respond within 30 days, unless applicable law requires a longer period. If you use a workspace owned by your organisation, its administrator may also access and manage your account.",
+      "max_tokens": 800,
+      "checks": [
+        {
+          "type": "contains_all",
+          "values": [
+            "privacy@example.com",
+            "30 днів"
+          ]
+        },
+        {
+          "type": "word_count",
+          "min": 70,
+          "max": 190
+        }
+      ],
+      "rubric": "Юридичний регістр формальний і точний; збережені всі умови: лише необхідна інформація, мета безпеки, перелік даних, не продаємо персональні дані, копія/видалення за запитом, 30 днів, виняток законодавства, адміністратор робочого простору організації. privacy@example.com без змін. Природна українська правнича термінологія без кальок.",
+      "reference": "Ми збираємо лише ту інформацію, яка потрібна для надання послуги та забезпечення її безпеки. Під час створення облікового запису ми зберігаємо ваше ім’я, адресу електронної пошти й метадані автентифікації. Ми не продаємо персональні дані. Ви можете будь-коли попросити копію своїх даних або їх видалення, написавши на privacy@example.com. Ми відповімо протягом 30 днів, якщо чинне законодавство не вимагає довшого строку. Якщо ви користуєтеся робочим простором, що належить вашій організації, її адміністратор також може мати доступ до вашого облікового запису та керувати ним.",
+      "direction": "en→uk"
+    },
+    {
+      "id": "tr-06-client-email",
+      "track": "translation",
+      "title": "Client email about a delay (UK→EN)",
+      "language": "uk→en",
+      "source_language": "uk",
+      "target_language": "en",
+      "capability": "translation",
+      "difficulty": "medium",
+      "type": "rubric",
+      "prompt": "Translate this business email into polished, courteous English. Preserve the greeting, all dates and times (Friday, Monday, 12:00), the reason for the delay, the offer of a draft, and the apology. Return only the translated email.\n\nSOURCE:\nШановна пані Коваленко!\nДякуємо, що обрали нашу команду. Хочемо повідомити, що остаточна версія відео буде готова не в п’ятницю, як планувалося, а в понеділок до 12:00. Затримка пов’язана з тим, що ми переробляємо звук у другій частині. Ми докладемо всіх зусиль, щоб не затримати ваш графік публікації. Якщо потрібно, можемо надіслати чернетку вже сьогодні, щоб ви могли переглянути її до вихідних. Перепрошуємо за незручності.",
+      "max_tokens": 550,
+      "checks": [
+        {
+          "type": "contains_all",
+          "values": [
+            "Monday",
+            "Friday",
+            "12:00"
+          ]
+        },
+        {
+          "type": "word_count",
+          "min": 55,
+          "max": 150
+        }
+      ],
+      "rubric": "Природний діловий англійський лист, ввічливий і прямий. Збережені: звертання до пані Коваленко, подяка, перенесення з п’ятниці на понеділок до 12:00, причина — переробка звуку в другій частині, турбота про графік публікації, пропозиція надіслати чернетку сьогодні для перегляду до вихідних, вибачення. Немає вигаданих деталей.",
+      "reference": "Dear Ms Kovalenko,\nThank you for choosing our team. We would like to let you know that the final version of the video will be ready on Monday by 12:00 rather than Friday as planned. The delay is because we are reworking the audio in the second part. We will do our best to keep your publication schedule on track. If needed, we can send you a draft today so you can review it before the weekend. We apologise for the inconvenience.",
+      "direction": "uk→en"
+    },
+    {
+      "id": "tr-07-api-errors",
+      "track": "translation",
+      "title": "API rate-limit documentation (UK→EN)",
+      "language": "uk→en",
+      "source_language": "uk",
+      "target_language": "en",
+      "capability": "translation",
+      "difficulty": "medium",
+      "type": "rubric",
+      "prompt": "Translate this API documentation excerpt into concise technical English for developers. Keep 429 and Retry-After unchanged, and use the standard term \"exponential backoff\". Return only the translation.\n\nSOURCE:\nПомилка 429 означає, що ви перевищили ліміт запитів. Зачекайте стільки секунд, скільки вказано в заголовку Retry-After, і повторіть запит. Не надсилайте повторні запити в циклі: це лише продовжить блокування. Щоб уникнути помилки, додайте експоненційну затримку між спробами й кешуйте відповіді, які не змінюються. Якщо ліміт потрібно підвищити, зверніться до адміністратора робочого простору.",
+      "max_tokens": 500,
+      "checks": [
+        {
+          "type": "contains_all",
+          "values": [
+            "429",
+            "Retry-After",
+            "exponential backoff"
+          ]
+        },
+        {
+          "type": "word_count",
+          "min": 45,
+          "max": 130
+        }
+      ],
+      "rubric": "Технічний англійський стиль документації, стисло й точно. Збережені: код 429, ліміт запитів, заголовок Retry-After, очікування вказаної кількості секунд і повтор, заборона циклічних повторів (це продовжує блокування), exponential backoff між спробами, кешування незмінних відповідей, звернення до адміністратора робочого простору для підвищення ліміту.",
+      "reference": "Error 429 means that you have exceeded the request limit. Wait for the number of seconds specified in the Retry-After header, then retry the request. Do not resend requests in a loop: this will only extend the block. To avoid the error, add exponential backoff between attempts and cache responses that do not change. If you need a higher limit, contact your workspace administrator.",
+      "direction": "uk→en"
+    },
+    {
+      "id": "tr-08-customer-review",
+      "track": "translation",
+      "title": "Idiomatic customer review (UK→EN)",
+      "language": "uk→en",
+      "source_language": "uk",
+      "target_language": "en",
+      "capability": "translation",
+      "difficulty": "hard",
+      "type": "rubric",
+      "prompt": "Translate this enthusiastic customer review into natural, idiomatic English. Do not translate idioms word for word: convey the voice, humour and meaning in fluent English. Return only the translation.\n\nSOURCE:\nЧесно кажучи, я їхав із упередженням: думав, що за такі гроші буде чергова «бульбашка». Натомість отримав сервіс, від якого хочеться писати відгуки. Перший день — і вже як риба у воді: команда все розклала по поличках, а коли в мене раптом «полетіла» презентація за годину до показу, вони врятували ситуацію, і оком не зморгнули. Маленький нюанс: у п’ятницю ввечері буває гамірно, але це радше атмосфера, ніж мінус. Однозначно повернуся!",
+      "max_tokens": 650,
+      "checks": [],
+      "rubric": "Головне — природний англійський голос, а не буквальний переклад. Передані: упередження/низькі очікування, страх, що це чергова переоцінена бульбашка, приємний контраст («сервіс, від якого хочеться писати відгуки»), «як риба у воді», команда все пояснила, презентація зламалася за годину до показу, команда врятувала ситуацію без паніки, ввечері в п’ятницю гамірно, але це радше атмосфера, ніж мінус, готовність повернутися. Ідіоми передані природними англійськими відповідниками.",
+      "reference": "To be honest, I went in with low expectations: I assumed that for that money it would be just another overhyped bubble. Instead, I got service that makes you want to leave a review. By day one I already felt completely at home: the team laid everything out clearly, and when my presentation suddenly crashed an hour before the show, they saved the day without batting an eye. One small caveat: it gets a bit noisy on Friday evenings, but that feels more like atmosphere than a drawback. I will definitely be back!",
+      "direction": "uk→en"
+    },
+    {
+      "id": "tr-09-travel-voiceover",
+      "track": "translation",
+      "title": "Travel promo voiceover (UK→EN)",
+      "language": "uk→en",
+      "source_language": "uk",
+      "target_language": "en",
+      "capability": "translation",
+      "difficulty": "hard",
+      "type": "rubric",
+      "prompt": "Translate this travel-film voiceover into vivid, natural English suitable for narration. Keep the sensory details and rhythm; do not translate word for word. Return only the translation.\n\nSOURCE:\nУявіть старе місто, яке прокидається повільно: спершу десь далеко гримить перший трамвай, пекарі відчиняють двері, і вулицями розливається запах теплого хліба. Ми вирушимо туди, де кава п’ється не поспішаючи, а історії розповідають самі стіни. За три дні ви побачите місто таким, яким його знають лише місцеві, — без натовпів, без поспіху, з часом на те, що справді має значення. Подорож, яка залишиться з вами надовго.",
+      "max_tokens": 650,
+      "checks": [],
+      "rubric": "Природний ритм англомовного voiceover, образна мова замість кальок. Передані всі деталі: старе місто прокидається повільно, далекий перший трамвай, пекарі відчиняють двері, запах теплого хліба на вулицях, кава без поспіху, історії розповідають стіни, три дні, місто очима місцевих, без натовпів і поспіху, час на важливе, подорож залишається надовго. Звучить як текст для документального відео, а не як підрядник.",
+      "reference": "Picture an old city waking up slowly: somewhere in the distance the first tram rumbles past, bakers open their doors, and the smell of warm bread drifts through the streets. We will take you to places where coffee is savoured rather than rushed, and where the walls tell the stories themselves. In three days you will see the city as only locals know it — no crowds, no hurry, with time for the things that truly matter. A journey that will stay with you long after you return.",
+      "direction": "uk→en"
+    },
+    {
+      "id": "tr-10-cv-profile",
+      "track": "translation",
+      "title": "CV profile bullets (UK→EN)",
+      "language": "uk→en",
+      "source_language": "uk",
+      "target_language": "en",
+      "capability": "translation",
+      "difficulty": "medium",
+      "type": "rubric",
+      "prompt": "Translate these CV profile bullets into concise, natural English for an IT recruiter. Keep Python, SQL, REST API, Google Sheets, CRM and the numbers unchanged. Use consistent CV style (no unnecessary pronouns) and return only the five bullet lines.\n\nSOURCE:\n— Молодший розробник із досвідом автоматизації внутрішніх процесів і написання скриптів для збору звітності.\n— Володію Python і SQL; працював із REST API, Google Sheets і CRM-системами.\n— Допоміг скоротити час підготовки щотижневого звіту з трьох годин до двадцяти хвилин.\n— Добре працюю самостійно, але відкритий до код-рев’ю і конструктивного фідбеку.\n— Шукаю позицію Junior Backend Developer або Automation Engineer, де зможу рости й приносити користь команді.",
+      "max_tokens": 450,
+      "checks": [
+        {
+          "type": "contains_all",
+          "values": [
+            "Python",
+            "SQL",
+            "REST",
+            "Google Sheets",
+            "CRM"
+          ]
+        },
+        {
+          "type": "word_count",
+          "min": 40,
+          "max": 110
+        }
+      ],
+      "rubric": "Природний стиль CV англійською, стисло й без зайвих особових займенників. Збережені всі п’ять пунктів: junior developer + автоматизація внутрішніх процесів і скрипти звітності; Python, SQL, REST API, Google Sheets, CRM; скорочення часу щотижневого звіту з 3 годин до 20 хвилин; самостійність + відкритість до code review і конструктивного фідбеку; пошук ролі Junior Backend Developer або Automation Engineer для росту й користі команді. Назви технологій і посад збережені.",
+      "reference": "Junior developer with experience automating internal processes and writing scripts for reporting.\nProficient in Python and SQL; experience with REST APIs, Google Sheets and CRM systems.\nHelped reduce weekly report preparation time from three hours to twenty minutes.\nWorks well independently and is open to code review and constructive feedback.\nSeeking a Junior Backend Developer or Automation Engineer role where I can grow and contribute to the team.",
+      "direction": "uk→en"
+    },
+    {
+      "id": "code-01-rle",
+      "track": "coding",
+      "title": "Run-length encoder and decoder",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "easy",
+      "type": "objective_code",
+      "entry_point": "encode_rle, decode_rle",
+      "prompt": "Write Python 3 code with two functions:\n\n- `encode_rle(text: str) -> str`: encode runs of identical characters as the character followed by its decimal count. `\"aaabbc\"` -> `\"a3b2c1\"`; the empty string -> `\"\"`. Counts are always written in full (for example `a12`, never `a12` split or `aa12`).\n- `decode_rle(encoded: str) -> str`: reverse the encoding. The empty string decodes to `\"\"`. Raise `ValueError` for malformed input: a character without a positive count, a count starting with `0`, a count with a sign, or a non-letter character where a letter is expected.\n\nReturn only a Python code block with the two functions and no test code or explanation.",
+      "max_tokens": 1200,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: обидві функції проходять усі приховані тести. Частковий кредит — за кількістю пройдених тестів.",
+      "entry": "encode_rle, decode_rle",
+      "test_code": "assert encode_rle('') == ''\nassert encode_rle('aaabbc') == 'a3b2c1'\nassert encode_rle('ab') == 'a1b1'\nassert encode_rle('aaaaaaaaaaaa') == 'a12'\nassert decode_rle('a3b2c1') == 'aaabbc'\nassert decode_rle('') == ''\nassert decode_rle('a12') == 'a' * 12\nassert decode_rle(encode_rle('zzzzzzzzzzzzz')) == 'zzzzzzzzzzzzz'\nfor bad in ['a', 'a0', 'a01', '3a', 'a-2', 'a2b', 'a2!']:\n    try:\n        decode_rle(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('expected ValueError for ' + repr(bad))",
+      "reference": "def encode_rle(text: str) -> str:\n    if not isinstance(text, str):\n        raise ValueError('text must be a string')\n    if not text:\n        return ''\n    out = []\n    current = text[0]\n    count = 1\n    for ch in text[1:]:\n        if ch == current:\n            count += 1\n        else:\n            out.append(f'{current}{count}')\n            current = ch\n            count = 1\n    out.append(f'{current}{count}')\n    return ''.join(out)\n\n\ndef decode_rle(encoded: str) -> str:\n    if not isinstance(encoded, str):\n        raise ValueError('encoded must be a string')\n    if not encoded:\n        return ''\n    out = []\n    i = 0\n    n = len(encoded)\n    while i < n:\n        ch = encoded[i]\n        if not ch.isalpha():\n            raise ValueError('expected a letter')\n        i += 1\n        start = i\n        while i < n and encoded[i].isdigit():\n            i += 1\n        if i == start:\n            raise ValueError('missing count')\n        digits = encoded[start:i]\n        if digits.startswith('0'):\n            raise ValueError('count must be positive without leading zeros')\n        out.append(ch * int(digits))\n    return ''.join(out)"
+    },
+    {
+      "id": "code-02-semver",
+      "track": "coding",
+      "title": "Compare semantic versions",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "easy",
+      "type": "objective_code",
+      "entry_point": "compare_versions",
+      "prompt": "Write a Python 3 function `compare_versions(a: str, b: str) -> int`.\n\nEach argument is a version string with optional surrounding whitespace and an optional leading `v` or `V`, followed by exactly three dot-separated non-negative integers: `MAJOR.MINOR.PATCH` (for example `v1.2.3` or `2.0.0`). Leading zeros inside a numeric part are allowed and ignored numerically. Compare versions numerically, not as strings. Return `-1` if `a < b`, `0` if equal, and `1` if `a > b`. Raise `ValueError` for invalid versions (wrong number of parts, empty parts, signs, non-digits, empty string).\n\nReturn only a Python code block with the function.",
+      "max_tokens": 1000,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: коректне числове порівняння, ведучі нулі, префікс v, обробка некоректних рядків через ValueError.",
+      "test_code": "assert compare_versions('1.2.3', '1.2.4') == -1\nassert compare_versions('v2.0.0', '1.9.9') == 1\nassert compare_versions(' 1.02.3 ', '1.2.3') == 0\nassert compare_versions('0.0.0', '0.0.0') == 0\nassert compare_versions('10.0.0', '2.99.99') == 1\nassert compare_versions('V1.0.10', 'v1.0.2') == 1\nfor bad in ['1.2', '1.2.3.4', '1..2', 'a.b.c', '1.2.-3', '', 'v', '1.2.3-beta']:\n    try:\n        compare_versions(bad, '1.2.3')\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('expected ValueError for ' + repr(bad))",
+      "reference": "import re\n\n\ndef compare_versions(a: str, b: str) -> int:\n    pattern = re.compile(r'^[vV]?\\d+\\.\\d+\\.\\d+$')\n\n    def parse(value: str):\n        if not isinstance(value, str):\n            raise ValueError('version must be a string')\n        text = value.strip()\n        if not pattern.fullmatch(text):\n            raise ValueError('invalid version: ' + repr(value))\n        if text[0] in 'vV':\n            text = text[1:]\n        return tuple(int(part) for part in text.split('.'))\n\n    left = parse(a)\n    right = parse(b)\n    return (left > right) - (left < right)"
+    },
+    {
+      "id": "code-03-moving-average",
+      "track": "coding",
+      "title": "Debug moving average",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "medium",
+      "type": "objective_code",
+      "entry_point": "moving_average",
+      "prompt": "The following Python function is supposed to return the list of rolling moving averages of `values` with window size `window`:\n\n```python\ndef moving_average(values, window):\n    if window <= 0:\n        return []\n    out = []\n    for i in range(len(values) - window):\n        chunk = values[i:i + window]\n        out.append(sum(chunk) / len(chunk))\n    return out\n```\n\nRequired behaviour:\n- Return a new list of floats: for each consecutive window of length `window`, the arithmetic mean. Example: `moving_average([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]`.\n- For a single valid window, return a list with one mean.\n- Raise `ValueError` if `window <= 0`, if `window` is not an integer, or if `window > len(values)` (an empty input with a positive window also raises `ValueError`).\n\nReturn only the corrected Python code block with a function named `moving_average`.",
+      "max_tokens": 1200,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: виправлені межі циклу (усі вікна включно з останнім), коректна валідація window, правильні середні для різних довжин.",
+      "test_code": "assert moving_average([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]\nassert moving_average([2, 4, 6, 8, 10], 3) == [4.0, 6.0, 8.0]\nassert moving_average([5], 1) == [5.0]\nr = moving_average([1, 2, 3, 4, 5], 4)\nassert len(r) == 2 and abs(r[0] - 2.5) < 1e-9 and abs(r[1] - 3.5) < 1e-9\nfor vals, w in [([1, 2], 0), ([1, 2], -2), ([1, 2], 3), ([], 2), ([1, 2], 1.5), ([1, 2], True)]:\n    try:\n        moving_average(vals, w)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('expected ValueError for ' + repr((vals, w)))",
+      "reference": "def moving_average(values, window):\n    if isinstance(window, bool) or not isinstance(window, int) or window <= 0:\n        raise ValueError('window must be a positive integer')\n    if window > len(values):\n        raise ValueError('window is larger than values')\n    out = []\n    current = sum(values[:window])\n    out.append(current / window)\n    for i in range(window, len(values)):\n        current += values[i] - values[i - window]\n        out.append(current / window)\n    return out"
+    },
+    {
+      "id": "code-04-lru-cache",
+      "track": "coding",
+      "title": "Implement an LRU cache",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "medium",
+      "type": "objective_code",
+      "entry_point": "LRUCache",
+      "prompt": "Implement a class `LRUCache` in Python 3.\n\n- `__init__(self, capacity: int)`: store a positive integer capacity; raise `ValueError` if capacity is not an integer or is less than 1.\n- `get(self, key) -> int`: return the stored value for `key`, or `-1` if the key is absent. A successful `get` marks the key as most recently used.\n- `put(self, key, value) -> None`: insert or update `key` with `value` and mark it as most recently used. If inserting a new key would exceed capacity, evict the least recently used key first. Updating an existing key must not evict anything.\n\nKeys may be any hashable values; values are integers. `get` and `put` should run in O(1) average time. Return only a Python code block with the class.",
+      "max_tokens": 1400,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: get/put, оновлення порядку використання, eviction найстарішого, capacity 1, поновлення існуючого ключа без eviction, некоректна capacity.",
+      "test_code": "c = LRUCache(2)\nc.put(1, 1); c.put(2, 2)\nassert c.get(1) == 1\nc.put(3, 3)\nassert c.get(2) == -1\nassert c.get(3) == 3\nc.put(4, 4)\nassert c.get(1) == -1\nassert c.get(3) == 3\nassert c.get(4) == 4\nc = LRUCache(1)\nc.put('a', 1); c.put('a', 2)\nassert c.get('a') == 2\nc.put('b', 3)\nassert c.get('a') == -1 and c.get('b') == 3\nc = LRUCache(3)\nc.put('x', 1); c.put('y', 2); c.put('z', 3)\nassert c.get('x') == 1\nc.put('y', 20)\nc.put('w', 4)\nassert c.get('z') == -1 and c.get('x') == 1 and c.get('y') == 20 and c.get('w') == 4\nfor bad in [0, -1, 1.5, True, '2']:\n    try:\n        LRUCache(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('expected ValueError for ' + repr(bad))",
+      "reference": "from collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 1:\n            raise ValueError('capacity must be a positive integer')\n        self.capacity = capacity\n        self._data = OrderedDict()\n\n    def get(self, key) -> int:\n        if key not in self._data:\n            return -1\n        self._data.move_to_end(key)\n        return self._data[key]\n\n    def put(self, key, value) -> None:\n        if key in self._data:\n            self._data[key] = value\n            self._data.move_to_end(key)\n            return\n        if len(self._data) >= self.capacity:\n            self._data.popitem(last=False)\n        self._data[key] = value\n        self._data.move_to_end(key)"
+    },
+    {
+      "id": "code-05-log-summary",
+      "track": "coding",
+      "title": "Summarize service logs",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "medium",
+      "type": "objective_code",
+      "entry_point": "summarize_logs",
+      "prompt": "Write a Python 3 function `summarize_logs(lines: list[str]) -> dict`.\n\nEach valid line has the form `<timestamp> <LEVEL> <service> <message>` separated by spaces, where `<timestamp>` is one non-space token, `<LEVEL>` is one of `DEBUG`, `INFO`, `WARNING`, `ERROR`, `<service>` is one non-space token, and `<message>` is the rest of the line (may contain spaces; must be non-empty). Split each line at most three times. Ignore malformed lines, lines with an unknown level, or lines with an empty message.\n\nReturn a dictionary with:\n- `\"counts\"`: a dictionary with all four level names as keys, including zeros for levels that never occurred.\n- `\"errors_by_service\"`: a dictionary mapping each service that had at least one `ERROR` line to its number of errors (services with zero errors are omitted).\n- `\"first_error\"`: the message of the first `ERROR` line encountered in input order, or `None` if there were no errors.\n\nReturn only a Python code block with the function.",
+      "max_tokens": 1400,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: парсинг рядків, ігнорування malformed/невідомих рівнів, лічильники всіх рівнів, errors_by_service лише з помилками, перше повідомлення ERROR, пробіли в message.",
+      "test_code": "lines = ['2026-12-17T10:00:00Z INFO api started', '2026-12-17T10:00:01Z DEBUG db warmup done', '2026-12-17T10:00:02Z ERROR api timeout talking to db', 'bad line', '', '2026-12-17T10:00:03Z TRACE api ignored', '2026-12-17T10:00:04Z WARNING api slow query', '2026-12-17T10:00:05Z ERROR api retry failed']\nr = summarize_logs(lines)\nassert r['counts'] == {'DEBUG': 1, 'INFO': 1, 'WARNING': 1, 'ERROR': 2}\nassert r['errors_by_service'] == {'api': 2}\nassert r['first_error'] == 'timeout talking to db'\nr = summarize_logs(['2026-01-01T00:00:00Z ERROR worker disk full', '2026-01-01T00:00:01Z ERROR db disk full', '2026-01-01T00:00:02Z ERROR worker retrying'])\nassert r['counts']['ERROR'] == 3 and r['counts']['INFO'] == 0\nassert r['errors_by_service'] == {'worker': 2, 'db': 1}\nassert r['first_error'] == 'disk full'\nassert summarize_logs([]) == {'counts': {'DEBUG': 0, 'INFO': 0, 'WARNING': 0, 'ERROR': 0}, 'errors_by_service': {}, 'first_error': None}\nr = summarize_logs(['2026-01-01T00:00:00Z INFO api ok', '2026-01-01T00:00:01Z INFO api'])\nassert r['counts'] == {'DEBUG': 0, 'INFO': 1, 'WARNING': 0, 'ERROR': 0} and r['first_error'] is None",
+      "reference": "def summarize_logs(lines):\n    levels = ('DEBUG', 'INFO', 'WARNING', 'ERROR')\n    counts = {level: 0 for level in levels}\n    errors_by_service = {}\n    first_error = None\n    for line in lines:\n        if not isinstance(line, str):\n            continue\n        parts = line.strip().split(maxsplit=3)\n        if len(parts) < 4:\n            continue\n        _timestamp, level, service, message = parts\n        message = message.strip()\n        if level not in counts or not message:\n            continue\n        counts[level] += 1\n        if level == 'ERROR':\n            if first_error is None:\n                first_error = message\n            errors_by_service[service] = errors_by_service.get(service, 0) + 1\n    return {'counts': counts, 'errors_by_service': errors_by_service, 'first_error': first_error}"
+    },
+    {
+      "id": "code-06-wrap-subtitles",
+      "track": "coding",
+      "title": "Wrap subtitle text",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "medium",
+      "type": "objective_code",
+      "entry_point": "wrap_subtitle",
+      "prompt": "Write a Python 3 function `wrap_subtitle(text: str, max_chars: int) -> list[str]` that wraps `text` into lines of at most `max_chars` characters.\n\nRules:\n- Collapse every run of whitespace to a single space, strip leading/trailing whitespace. If the result is empty, return `[]`.\n- Wrap on word boundaries: words in a line are joined by one space and the line length must not exceed `max_chars`.\n- If a single word is longer than `max_chars`, first flush the current line if non-empty, split that word into chunks of exactly `max_chars` characters from left to right, append every full chunk as a line, and keep a non-empty remainder as the current line for following words. (Example: `wrap_subtitle(\"abcdefghij\", 4) == [\"abcd\", \"efgh\", \"ij\"]`.)\n- Raise `ValueError` if `max_chars` is not a positive integer.\n\nReturn only a Python code block with the function.",
+      "max_tokens": 1400,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: нормалізація пробілів, greedy word wrap, перенесення довгого слова, порожній рядок, некоректний max_chars.",
+      "test_code": "assert wrap_subtitle('', 10) == []\nassert wrap_subtitle('   \\n\\t  ', 10) == []\nassert wrap_subtitle('  hello   world  ', 20) == ['hello world']\nassert wrap_subtitle('one two three four', 7) == ['one two', 'three', 'four']\nassert wrap_subtitle('abcdefghij', 4) == ['abcd', 'efgh', 'ij']\nassert wrap_subtitle('hi abcdefghij ok', 4) == ['hi', 'abcd', 'efgh', 'ij', 'ok']\nassert wrap_subtitle('a b c d', 3) == ['a b', 'c d']\nfor bad in [0, -3, 2.5, True, '4']:\n    try:\n        wrap_subtitle('x', bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('expected ValueError for ' + repr(bad))",
+      "reference": "def wrap_subtitle(text: str, max_chars: int) -> list[str]:\n    if isinstance(max_chars, bool) or not isinstance(max_chars, int) or max_chars <= 0:\n        raise ValueError('max_chars must be a positive integer')\n    words = str(text).split()\n    lines = []\n    current = ''\n    for word in words:\n        if len(word) > max_chars:\n            if current:\n                lines.append(current)\n                current = ''\n            while len(word) > max_chars:\n                lines.append(word[:max_chars])\n                word = word[max_chars:]\n            current = word\n            continue\n        if not current:\n            current = word\n        elif len(current) + 1 + len(word) <= max_chars:\n            current += ' ' + word\n        else:\n            lines.append(current)\n            current = word\n    if current:\n        lines.append(current)\n    return lines"
+    },
+    {
+      "id": "code-07-meeting-rooms",
+      "track": "coding",
+      "title": "Minimum meeting rooms",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "medium",
+      "type": "objective_code",
+      "entry_point": "min_meeting_rooms",
+      "prompt": "Write a Python 3 function `min_meeting_rooms(intervals: list[tuple[int, int]]) -> int`.\n\nEach interval is `(start, end)` and represents a half-open time range `[start, end)`. Meetings that merely touch (`end == start` of another) do not overlap. Return the minimum number of rooms required for all meetings.\n- Return `0` for an empty list.\n- Raise `ValueError` if any interval does not have exactly two values or has `start >= end`.\n- Use an efficient O(n log n) sweep-line or heap approach, not brute force.\n\nReturn only a Python code block with the function.",
+      "max_tokens": 1400,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: стандартні розклади, дотичні інтервали не перетинаються, вкладені інтервали, порожній список, некоректні интервали через ValueError.",
+      "test_code": "assert min_meeting_rooms([]) == 0\nassert min_meeting_rooms([(0, 30), (5, 10), (15, 20)]) == 2\nassert min_meeting_rooms([(7, 10), (2, 4)]) == 1\nassert min_meeting_rooms([(1, 5), (5, 8)]) == 1\nassert min_meeting_rooms([(0, 10), (1, 9), (2, 8), (3, 7)]) == 4\nassert min_meeting_rooms([(9, 10), (4, 6), (1, 3), (2, 5)]) == 2\nfor bad in [[(5, 5)], [(6, 4)], [(1, 2, 3)], [(0, 1), (2, 2)]]:\n    try:\n        min_meeting_rooms(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('expected ValueError for ' + repr(bad))",
+      "reference": "def min_meeting_rooms(intervals):\n    clean = []\n    for item in intervals:\n        try:\n            start, end = item\n        except (TypeError, ValueError):\n            raise ValueError('each interval must have two values')\n        if start >= end:\n            raise ValueError('start must be before end')\n        clean.append((start, end))\n    if not clean:\n        return 0\n    starts = sorted(s for s, _ in clean)\n    ends = sorted(e for _, e in clean)\n    rooms = 0\n    ends_used = 0\n    for start in starts:\n        if start >= ends[ends_used]:\n            ends_used += 1\n        else:\n            rooms += 1\n    return rooms"
+    },
+    {
+      "id": "code-08-toposort",
+      "track": "coding",
+      "title": "Lexicographically smallest topological order",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "hard",
+      "type": "objective_code",
+      "entry_point": "topological_order",
+      "prompt": "Write a Python 3 function `topological_order(graph: dict[str, list[str]]) -> list[str] | None`.\n\n`graph` maps each node to the list of nodes that must come after it (directed edges `node -> neighbour`). Nodes that appear only as neighbours are still part of the graph. Ignore duplicate edges. Return the lexicographically smallest topological ordering (compare node names as strings), or `None` if the graph contains a cycle. Return `[]` for an empty graph. Use Kahn's algorithm with a min-heap for O((V + E) log V) time. Do not modify the input dictionary or its lists.\n\nReturn only a Python code block with the function.",
+      "max_tokens": 1600,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: лексикографічно найменший порядок, вузли лише як сусіди, дублікати ребер, порожній граф, цикли (з вузлами поза циклом теж None), незмінність входу.",
+      "test_code": "assert topological_order({}) == []\nassert topological_order({'b': [], 'a': []}) == ['a', 'b']\ng = {'a': ['b', 'c'], 'b': ['d'], 'c': ['d'], 'd': []}\nassert topological_order(g) == ['a', 'b', 'c', 'd']\nassert g == {'a': ['b', 'c'], 'b': ['d'], 'c': ['d'], 'd': []}\nassert topological_order({'a': ['c'], 'b': ['c']}) == ['a', 'b', 'c']\nassert topological_order({'a': ['b', 'b']}) == ['a', 'b']\nassert topological_order({'a': ['b'], 'b': ['a']}) is None\nassert topological_order({'a': ['b'], 'b': ['a'], 'c': []}) is None\nr = topological_order({'d': ['e'], 'a': ['c'], 'b': ['c', 'd'], 'c': ['e']})\nassert r == ['a', 'b', 'c', 'd', 'e']",
+      "reference": "import heapq\n\n\ndef topological_order(graph):\n    nodes = set(graph.keys())\n    adjacency = {}\n    indegree = {}\n    for node in graph:\n        neighbours = []\n        for nxt in graph[node]:\n            nodes.add(nxt)\n            if nxt not in neighbours:\n                neighbours.append(nxt)\n        adjacency[node] = neighbours\n    for node in nodes:\n        adjacency.setdefault(node, [])\n        indegree[node] = 0\n    for node, neighbours in adjacency.items():\n        for nxt in neighbours:\n            indegree[nxt] += 1\n    heap = [node for node in nodes if indegree[node] == 0]\n    heapq.heapify(heap)\n    order = []\n    while heap:\n        node = heapq.heappop(heap)\n        order.append(node)\n        for nxt in adjacency[node]:\n            indegree[nxt] -= 1\n            if indegree[nxt] == 0:\n                heapq.heappush(heap, nxt)\n    if len(order) != len(nodes):\n        return None\n    return order"
+    },
+    {
+      "id": "code-09-deep-merge",
+      "track": "coding",
+      "title": "Deep-merge configuration dicts",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "medium",
+      "type": "objective_code",
+      "entry_point": "merge_config",
+      "prompt": "Write a Python 3 function `merge_config(base: dict, override: dict) -> dict` that recursively merges two configuration dictionaries without mutating either input.\n\nRules:\n- For each key in `override`: if the key exists in `base` and both values are dictionaries, recursively merge them; otherwise the override value replaces the base value.\n- Lists and scalars are replaced, never concatenated or merged. `None` is a normal value that overrides.\n- Keys present only in `base` are kept. Return a new dictionary with new nested dictionaries so that mutating the result does not change `base` or `override`.\n- If `base` or `override` is not a dict, raise `TypeError`.\n\nReturn only a Python code block with the function.",
+      "max_tokens": 1400,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: рекурсивний merge, заміна списків і скалярів, None, ключі лише з base, глибоке копіювання (незмінність входів), TypeError для не-dict.",
+      "test_code": "base = {'server': {'host': 'localhost', 'ports': [80, 443], 'tls': {'enabled': False, 'cert': 'old'}}, 'debug': True, 'name': 'api'}\noverride = {'server': {'ports': [8080], 'tls': {'enabled': True}, 'timeout': 30}, 'debug': False, 'extra': {'a': 1}}\nr = merge_config(base, override)\nassert r == {'server': {'host': 'localhost', 'ports': [8080], 'tls': {'enabled': True, 'cert': 'old'}, 'timeout': 30}, 'debug': False, 'name': 'api', 'extra': {'a': 1}}\nassert base['server']['ports'] == [80, 443] and base['server']['tls']['enabled'] is False\nassert override['server']['ports'] == [8080] and override['server']['tls'] == {'enabled': True}\nr['server']['tls']['enabled'] = 'changed'; r['server']['ports'].append(99); r['extra']['a'] = 2\nassert base['server']['tls']['enabled'] is False and override['server']['tls'] == {'enabled': True}\nassert r['server']['ports'] != base['server']['ports'] and override['extra']['a'] == 1\nassert merge_config({'a': {'x': 1}}, {'a': None}) == {'a': None}\nassert merge_config({'a': 1}, {'a': {'b': 2}}) == {'a': {'b': 2}}\nassert merge_config({'a': {'b': 1}}, {'c': {'d': 2}}) == {'a': {'b': 1}, 'c': {'d': 2}}\nfor args in [('x', {}), ({}, []), (None, {})]:\n    try:\n        merge_config(*args)\n    except TypeError:\n        pass\n    else:\n        raise AssertionError('expected TypeError for ' + repr(args))",
+      "reference": "import copy\n\n\ndef merge_config(base, override):\n    if not isinstance(base, dict) or not isinstance(override, dict):\n        raise TypeError('base and override must be dicts')\n    result = {}\n    for key, value in base.items():\n        result[key] = copy.deepcopy(value)\n    for key, value in override.items():\n        if key in result and isinstance(result[key], dict) and isinstance(value, dict):\n            result[key] = merge_config(result[key], value)\n        else:\n            result[key] = copy.deepcopy(value)\n    return result"
+    },
+    {
+      "id": "code-10-tool-call-parser",
+      "track": "coding",
+      "title": "Parse a tool call from model output",
+      "language": "python",
+      "capability": "coding",
+      "difficulty": "hard",
+      "type": "objective_code",
+      "entry_point": "parse_tool_call",
+      "prompt": "An agent expects a model to answer with a JSON object describing a tool call. Write a Python 3 function `parse_tool_call(text: str) -> dict`.\n\n- The model output may contain extra prose and/or Markdown code fences around one or more JSON objects. Scan the text and find the first JSON object that is a valid tool call: a dict with `\"tool\"` as a non-empty string (strip surrounding whitespace) and `\"arguments\"` as a dict (the arguments dict may be empty). Extra keys in the object are ignored.\n- Return a normalized dictionary `{\"tool\": <stripped tool name>, \"arguments\": <arguments dict>}`.\n- If no valid tool-call object exists, or `text` is not a string, raise `ValueError`.\n- Do not use `eval`; use the standard `json` module. Make sure braces inside nested argument objects and strings do not break parsing.\n\nReturn only a Python code block with the function.",
+      "max_tokens": 1600,
+      "checks": [],
+      "rubric": "Оцінюється execution-тестами: код-фенси, сирий JSON, текст навколо, вкладені arguments з дужками, пропуск невалідного першого об'єкта й пошук наступного валідного, порожні/нестрокові tool, arguments не dict, відсутність валідного JSON, незмінність типосивності.",
+      "test_code": "assert parse_tool_call('```json\\n{\"tool\": \"search\", \"arguments\": {\"q\": \"local llms\"}}\\n```') == {'tool': 'search', 'arguments': {'q': 'local llms'}}\ns = 'Sure! {\"tool\": \"calendar.create_event\", \"arguments\": {\"title\": \"Call\", \"meta\": {\"nested\": true}}} Hope that helps.'\nassert parse_tool_call(s) == {'tool': 'calendar.create_event', 'arguments': {'title': 'Call', 'meta': {'nested': True}}}\nassert parse_tool_call('{\"foo\": 1, \"tool\": \" ping \", \"arguments\": {}, \"id\": 7}') == {'tool': 'ping', 'arguments': {}}\ns = 'First {\"tool\": \"\", \"arguments\": {}} then {\"tool\": \"final\", \"arguments\": {\"x\": 1}}'\nassert parse_tool_call(s) == {'tool': 'final', 'arguments': {'x': 1}}\nfor bad in ['', 'no json here', '{\"tool\": \"x\", \"arguments\": []}', '{\"tool\": 3, \"arguments\": {}}', '{\"tool\": \"x\"}', 123, None]:\n    try:\n        parse_tool_call(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('expected ValueError for ' + repr(bad))",
+      "reference": "import json\n\n\ndef parse_tool_call(text):\n    if not isinstance(text, str):\n        raise ValueError('text must be a string')\n    decoder = json.JSONDecoder()\n    for i, ch in enumerate(text):\n        if ch != '{':\n            continue\n        try:\n            obj, _end = decoder.raw_decode(text[i:])\n        except json.JSONDecodeError:\n            continue\n        if not isinstance(obj, dict):\n            continue\n        tool = obj.get('tool')\n        arguments = obj.get('arguments')\n        if isinstance(tool, str) and tool.strip() and isinstance(arguments, dict):\n            return {'tool': tool.strip(), 'arguments': arguments}\n    raise ValueError('no valid tool call object found')"
+    }
+  ]
+}
